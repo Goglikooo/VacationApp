@@ -44,8 +44,8 @@ namespace VacationAppBackEnd.Controllers
             Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = false, //change to true -  when Production
-                SameSite = SameSiteMode.Strict,
+                Secure = true, //change to true -  when Production
+                SameSite = SameSiteMode.None,
                 Expires = DateTimeOffset.UtcNow.AddDays(1),
                 Path = "/",
             });
@@ -92,8 +92,8 @@ namespace VacationAppBackEnd.Controllers
             Response.Cookies.Append("refreshToken", result.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = false, //change to true -  when Production
-                SameSite = SameSiteMode.Strict,
+                Secure = true, //change to true -  when Production
+                SameSite = SameSiteMode.None,
                 Expires = DateTimeOffset.UtcNow.AddDays(1),
                 Path = "/",
             });
@@ -120,8 +120,8 @@ namespace VacationAppBackEnd.Controllers
             Response.Cookies.Delete("refreshToken", new CookieOptions
             {
                 HttpOnly = true,
-                Secure = false,  //change to true -  when Production
-                SameSite = SameSiteMode.Strict,
+                Secure = true,  //change to true -  when Production
+                SameSite = SameSiteMode.None,
                 Path = "/",
             });
 

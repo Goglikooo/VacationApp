@@ -9,13 +9,22 @@ export async function loginRequest(email: string, password: string) {
   return response.data;
 }
 
-export async function refreshRequest() {
-  const response = await api.post<AuthResponse>("/api/auth/refresh-token");
-  return response.data;
+let refreshInFlight: Promise<AuthResponse> | null = null;
+
+export function refreshRequest(): Promise<AuthResponse> {
+  if (!refreshInFlight) {
+    refreshInFlight = api
+      .post<AuthResponse>("/api/auth/refresh-token")
+      .then(({ data }) => data)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
 }
 
-// Not yet implemented in backend
-export async function logoutRequest() {
-  const response = await api.post("/api/auth/logout");
-  return response.data;
+export async function logoutRequest(accessToken: string): Promise<void> {
+  await api.post("/api/auth/logout", null, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 }

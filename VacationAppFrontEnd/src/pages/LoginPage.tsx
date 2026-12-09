@@ -9,11 +9,13 @@ import {
   CardTitle,
 } from "./../components/ui/card";
 import { useState, type SubmitEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import axios from "axios";
+import { ClockLoader } from "react-spinners";
+
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isRestoringSession } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -29,7 +31,7 @@ export default function LoginPage() {
       //useAuth call to log in
       setIsLoading(true);
       await login(email, password);
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 400) {
         setError("Email or password is incorrect");
@@ -44,7 +46,19 @@ export default function LoginPage() {
     }
   }
 
-  return (
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return isRestoringSession ? (
+    <div
+      className="flex min-h-svh w-full items-center justify-center"
+      role="status"
+      aria-label="Loading"
+    >
+      <ClockLoader color={"var(--vacation)"} />
+    </div>
+  ) : (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-950 px-4 py-10">
       <div
         aria-hidden="true"

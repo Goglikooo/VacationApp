@@ -1,5 +1,5 @@
-import { loginRequest, refreshRequest } from "@/api/authApi";
-import { AuthResponse, AuthUser } from "@/types/auth";
+import { loginRequest, logoutRequest, refreshRequest } from "@/api/authApi";
+import type { AuthResponse, AuthUser } from "@/types/auth";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
@@ -25,6 +25,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   async function login(email: string, password: string) {
     const response = await loginRequest(email, password);
     setSession(response);
+  }
+
+  async function logout() {
+    try {
+      if (accessToken !== null) await logoutRequest(accessToken);
+    } finally {
+      setAccessToken(null);
+      setUser(null);
+    }
   }
 
   async function restoreSession() {
@@ -53,6 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated,
         isRestoringSession,
         login,
+        logout,
       }}
     >
       {children}
