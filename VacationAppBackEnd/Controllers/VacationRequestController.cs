@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using VacationAppBackEnd.DTOs;
 using VacationAppBackEnd.Enums;
 using VacationAppBackEnd.Models;
@@ -38,7 +39,10 @@ namespace VacationAppBackEnd.Controllers
         [Authorize(Roles = nameof(UserRole.Supervisor))]
         public async Task<ActionResult<List<VacationRequestResponseDTO>>> GetPendingVacations()
         {
-            return Ok(await _service.GetPendingVacationsAsync());
+            var userIdClaims = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if(!int.TryParse(userIdClaims, out var supervisorId)) 
+                return Unauthorized();
+            return Ok(await _service.GetPendingVacationsAsync(supervisorId));
         }
 
         [HttpPost]

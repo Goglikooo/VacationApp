@@ -21,9 +21,11 @@ namespace VacationAppBackEnd.Services
         public async Task<VacationRequest?> GetByIdAsync(int id) =>
             await _context.VacationRequests.FirstOrDefaultAsync(item => item.Id == id);
 
-        public async Task<List<VacationRequestResponseDTO>> GetPendingVacationsAsync() =>         
+        public async Task<List<VacationRequestResponseDTO>> GetPendingVacationsAsync(int supervisorId) =>         
             await _context.VacationRequests
-                 .Where(v => v.Status == Enums.VacationRequestStatus.Pending)
+                 .Where(v => 
+                 v.Status == Enums.VacationRequestStatus.Pending &&
+                 v.RequestedBy.SupervisorId == supervisorId)
                  .Select(v => new VacationRequestResponseDTO
                  {
                      Id = v.Id,
