@@ -104,11 +104,18 @@ namespace VacationAppBackEnd.Controllers
         }
 
         [HttpPost("{id}/approve")]
+        [Authorize(Roles = nameof(UserRole.Supervisor))]
         public async Task<ActionResult<VacationRequest>> ApproveVacationRequestById(int id)
         {
+            var userClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if(!int.TryParse(userClaim, out var supervisorId))
+            {
+                return Unauthorized();
+            }
+
             try
             {
-                var result = await _service.ApproveAsync(id);
+                var result = await _service.ApproveAsync(id, supervisorId);
                 if (result == null)
                     return NotFound();
 
@@ -124,11 +131,18 @@ namespace VacationAppBackEnd.Controllers
         }
 
         [HttpPost("{id}/reject")]
+        [Authorize(Roles = nameof(UserRole.Supervisor))]
         public async Task<ActionResult<VacationRequest>> RejectVacationRequestById(int id)
         {
+            var userClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if(!int.TryParse(userClaim, out var supervisorId))
+            {
+                return Unauthorized();
+            }
+
             try
             {
-                var result = await _service.RejectAsync(id);
+                var result = await _service.RejectAsync(id, supervisorId);
                 if (result == null)
                     return NotFound();
 

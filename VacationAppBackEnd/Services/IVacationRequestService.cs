@@ -10,8 +10,8 @@ namespace VacationAppBackEnd.Services
         Task<VacationRequestResponseDTO> CreateAsync(VacationRequestCreateDTO dto);
         Task<VacationRequest?> UpdateAsync(int id, UpdateVacationRequestDTO dto);
         Task<bool> DeleteAsync(int id);
-        Task<VacationRequest?> ApproveAsync(int id);
-        Task<VacationRequest?> RejectAsync(int id);
+        Task<VacationRequest?> ApproveAsync(int id, int supervisorId);
+        Task<VacationRequest?> RejectAsync(int id, int supervisorId);
         Task<List<VacationRequestResponseDTO>> GetPendingVacationsAsync(int supervisorId);
 
     }

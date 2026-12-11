@@ -19,7 +19,9 @@ namespace VacationAppBackEnd.Services
             await _context.VacationRequests.ToListAsync();
 
         public async Task<VacationRequest?> GetByIdAsync(int id) =>
-            await _context.VacationRequests.FirstOrDefaultAsync(item => item.Id == id);
+            await _context.VacationRequests
+            .Include(v=>v.RequestedBy)
+            .FirstOrDefaultAsync(item => item.Id == id);
 
         public async Task<List<VacationRequestResponseDTO>> GetPendingVacationsAsync(int supervisorId) =>         
             await _context.VacationRequests
@@ -146,33 +148,40 @@ namespace VacationAppBackEnd.Services
             return true;
         }
 
-        public async Task<VacationRequest?> ApproveAsync(int id)
+        public async Task<VacationRequest?> ApproveAsync(int id, int supervisorId)
         {
             var existingRequest = await GetByIdAsync(id);
-            if(existingRequest==null || existingRequest.Status != Enums.VacationRequestStatus.Pending)
+            if(existingRequest==null ||
+                existingRequest.Status != Enums.VacationRequestStatus.Pending ||
+                existingRequest.RequestedBy.SupervisorId != supervisorId
+                )
             {
                 return null;
             }
 
             existingRequest.Status = Enums.VacationRequestStatus.Approved;
             existingRequest.DecisionDate = DateTime.UtcNow;
-            existingRequest.ReviewedById = 1; // Simulate admin user ID
+            existingRequest.ReviewedById = supervisorId;
 
             await _context.SaveChangesAsync();
             return existingRequest;
 
         }
-        public async Task<VacationRequest?> RejectAsync(int id)
+        public async Task<VacationRequest?> RejectAsync(int id, int supervisorId)
         {
+
             var existingRequest = await GetByIdAsync(id);
-            if (existingRequest == null || existingRequest.Status != Enums.VacationRequestStatus.Pending)
+            if (existingRequest == null || 
+                existingRequest.Status != Enums.VacationRequestStatus.Pending ||
+                existingRequest.RequestedBy.SupervisorId != supervisorId
+                )
             {
                 return null;
             }
 
             existingRequest.Status = Enums.VacationRequestStatus.Rejected;
             existingRequest.DecisionDate = DateTime.UtcNow;
-            existingRequest.ReviewedById = 1; // Simulate admin user ID
+            existingRequest.ReviewedById = supervisorId;
 
 
             await _context.SaveChangesAsync();
