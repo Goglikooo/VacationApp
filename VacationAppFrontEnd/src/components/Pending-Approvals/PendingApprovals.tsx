@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from "react";
 import { faAnglesDown, faCircleCheck } from "@fortawesome/free-solid-svg-icons";
 import { getPendingVacations } from "./../../api/vacationRequests";
 import { Spinner } from "../ui/spinner";
+import { useAuth } from "@/auth/useAuth";
 
 interface PendingApprovalsProps {
   boxHeight: number;
@@ -17,20 +18,29 @@ export default function PendingApprovals({ boxHeight }: PendingApprovalsProps) {
   const [pendingVacations, setPendingVacations] = useState<VacationRequest[]>(
     [],
   );
-
+  const { accessToken, isRestoringSession } = useAuth();
   useEffect(() => {
+    if (isRestoringSession) return;
+
+    if (!accessToken) {
+      setPendingVacations([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
-    getPendingVacations()
+    getPendingVacations(accessToken)
       .then((res) => {
         setPendingVacations(res.data ?? []);
       })
-      .catch(() => {
-        setPendingVacations([]);
+      .catch((error) => {
+        console.error("Could not load pending requests", error);
+        //its better here to show error on the screen rather than "nothing to review".
       })
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+  }, [accessToken, isRestoringSession]);
 
   const checkScroll = () => {
     const list = listRef.current;

@@ -12,10 +12,10 @@ Accept: application/json
 POST {{rootUrl}}/VacationRequests/
 Content-Type: application/json
 {
-  "userId": 1,
-  "startDate": "2026-09-20",
-  "endDate": "2026-09-24",
-  "type": "Vacation",
+  "userId": 16,
+  "startDate": "2026-12-20",
+  "endDate": "2026-12-20",
+  "type": "Sick",
   "comment": "test vacation2"
 }
 
@@ -45,3 +45,14 @@ Content-Type: application/json
 ###
 GET {{rootUrl}}/VacationRequests/pending
 Accept: application/json
+
+###
+POST {{rootUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Eldar",
+  "lastName": "Kviciani",
+  "email": "Eldar@vac.ge",
+  "password": "paroli"
+}

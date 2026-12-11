@@ -125,7 +125,8 @@ namespace VacationAppBackEnd.Migrations
                 {
                     b.HasOne("VacationAppBackEnd.Models.User", "Supervisor")
                         .WithMany("Subordinates")
-                        .HasForeignKey("SupervisorId");
+                        .HasForeignKey("SupervisorId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Supervisor");
                 });

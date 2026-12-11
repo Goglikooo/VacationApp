@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VacationAppBackEnd.DTOs;
+using VacationAppBackEnd.Enums;
 using VacationAppBackEnd.Models;
 using VacationAppBackEnd.Services;
 
@@ -33,6 +35,7 @@ namespace VacationAppBackEnd.Controllers
         }
 
         [HttpGet("pending")]
+        [Authorize(Roles = nameof(UserRole.Supervisor))]
         public async Task<ActionResult<List<VacationRequestResponseDTO>>> GetPendingVacations()
         {
             return Ok(await _service.GetPendingVacationsAsync());

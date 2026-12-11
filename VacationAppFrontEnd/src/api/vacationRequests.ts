@@ -10,6 +10,9 @@ export const approve = (id: number) =>
   api.post(`/VacationRequests/${id}/approve`);
 export const reject = (id: number) =>
   api.post(`/VacationRequests/${id}/reject`);
-export const getPendingVacations = () => api.get("/VacationRequests/pending");
+export const getPendingVacations = (token: string) =>
+  api.get("/VacationRequests/pending", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 export const getAbsenceList = (date: string) =>
   api.get(`/absences?date=${date}`);
