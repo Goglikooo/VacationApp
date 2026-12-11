@@ -39,8 +39,8 @@ namespace VacationAppBackEnd.Controllers
         [Authorize(Roles = nameof(UserRole.Supervisor))]
         public async Task<ActionResult<List<VacationRequestResponseDTO>>> GetPendingVacations()
         {
-            var userIdClaims = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if(!int.TryParse(userIdClaims, out var supervisorId)) 
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if(!int.TryParse(userIdClaim, out var supervisorId)) 
                 return Unauthorized();
             return Ok(await _service.GetPendingVacationsAsync(supervisorId));
         }
